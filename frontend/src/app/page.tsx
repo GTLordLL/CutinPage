@@ -1,15 +1,124 @@
+'use client';
+
+import { useState, useCallback, useRef } from 'react';
+import Header from '@/components/layout/Header';
+import Sidebar from '@/components/layout/Sidebar';
+import ChatWindow from '@/components/chat/ChatWindow';
+import ChatInput from '@/components/chat/ChatInput';
+import { chatStream, getMessages } from '@/lib/api';
+import type { Message } from '@/lib/types';
+
+interface ChatMessage {
+  role: 'user' | 'assistant' | 'system';
+  content: string;
+}
+
 export default function Home() {
+  const [conversationId, setConversationId] = useState<string | null>(null);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [streamingContent, setStreamingContent] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const abortRef = useRef<AbortController | null>(null);
+
+  // 加载历史消息
+  const handleSelectConversation = useCallback(async (id: string) => {
+    setConversationId(id);
+    setMessages([]);
+    setStreamingContent('');
+
+    const res = await getMessages(id);
+    if (res.code === 200 && res.data) {
+      setMessages(
+        res.data.map((m: Message) => ({
+          role: m.role,
+          content: m.content,
+        }))
+      );
+    }
+  }, []);
+
+  // 新对话
+  const handleNew = useCallback(() => {
+    if (abortRef.current) {
+      abortRef.current.abort();
+    }
+    setConversationId(null);
+    setMessages([]);
+    setStreamingContent('');
+  }, []);
+
+  // 发送消息
+  const handleSend = useCallback(
+    (message: string) => {
+      // 取消旧请求
+      if (abortRef.current) {
+        abortRef.current.abort();
+      }
+
+      const userMsg: ChatMessage = { role: 'user', content: message };
+      setMessages((prev) => [...prev, userMsg]);
+      setStreamingContent('');
+      setIsLoading(true);
+
+      const controller = chatStream(
+        {
+          message,
+          ...(conversationId ? { conversation_id: conversationId } : {}),
+        },
+        // onDelta
+        (content) => {
+          setStreamingContent((prev) => prev + content);
+        },
+        // onDone
+        (convId, error) => {
+          setIsLoading(false);
+          setStreamingContent((currentStream) => {
+            if (currentStream && !error) {
+              setMessages((prev) => [
+                ...prev,
+                { role: 'assistant', content: currentStream },
+              ]);
+            }
+            return '';
+          });
+          if (convId && !conversationId) {
+            setConversationId(convId);
+          }
+        },
+        // onError
+        (error) => {
+          setIsLoading(false);
+          setStreamingContent('');
+          setMessages((prev) => [
+            ...prev,
+            { role: 'system', content: `[错误] ${error}` },
+          ]);
+        }
+      );
+
+      abortRef.current = controller;
+    },
+    [conversationId]
+  );
+
   return (
-    <main className="flex flex-1 flex-col items-center justify-center p-4">
-      <h1 className="text-4xl font-bold mb-2">CutinPage</h1>
-      <p className="text-lg text-gray-500 mb-8">
-        AI Agent 平台 — 接入 DeepSeek-v4
-      </p>
-      <div className="max-w-md w-full space-y-4">
-        <div className="rounded-lg border p-4 text-center text-gray-400">
-          聊天界面开发中...
-        </div>
+    <div className="flex flex-col h-screen">
+      <Header />
+      <div className="flex flex-1 overflow-hidden">
+        <Sidebar
+          currentId={conversationId}
+          onSelect={handleSelectConversation}
+          onNew={handleNew}
+        />
+        <main className="flex flex-1 flex-col min-w-0">
+          <ChatWindow
+            messages={messages}
+            streamingContent={streamingContent}
+            isLoading={isLoading}
+          />
+          <ChatInput onSend={handleSend} disabled={isLoading} />
+        </main>
       </div>
-    </main>
+    </div>
   );
 }
