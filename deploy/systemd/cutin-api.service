@@ -1,0 +1,36 @@
+# deploy/systemd/cutin-api.service
+# CutinPage Go API 后端 systemd 单元
+#
+# 部署到 cloud2 后:
+#   sudo cp deploy/systemd/cutin-api.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now cutin-api
+
+[Unit]
+Description=CutinPage API Server
+After=network.target postgresql.service redis-server.service
+
+[Service]
+Type=simple
+User=cutin
+Group=cutin
+WorkingDirectory=/opt/cutin
+ExecStart=/opt/cutin/cutin-api
+Restart=on-failure
+RestartSec=5
+
+# 环境变量（部署时替换 <...> 占位符）
+Environment="DB_HOST=127.0.0.1"
+Environment="DB_PORT=5432"
+Environment="DB_USER=cutin"
+Environment="DB_PASSWORD=<生产密码>"
+Environment="DB_NAME=cutin_page"
+Environment="REDIS_ADDR=127.0.0.1:6379"
+Environment="DEEPSEEK_API_KEY=<API密钥>"
+
+# 安全加固
+NoNewPrivileges=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

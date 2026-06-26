@@ -1,0 +1,35 @@
+# CutinPage — 本地开发基础设施（仅 PG + Redis）
+# 使用方式：docker compose up -d
+
+services:
+  postgres:
+    image: postgres:16
+    container_name: cutin-pg
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: cutin
+      POSTGRES_PASSWORD: cutin_dev
+      POSTGRES_DB: cutin_page
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    # 低内存配置（本地也节制，接近生产环境行为）
+    command: >
+      -c shared_buffers=48MB
+      -c work_mem=2MB
+      -c maintenance_work_mem=16MB
+      -c max_connections=10
+      -c effective_cache_size=256MB
+      -c wal_buffers=2MB
+      -c max_wal_size=512MB
+      -c random_page_cost=1.1
+
+  redis:
+    image: redis:7-alpine
+    container_name: cutin-redis
+    ports:
+      - "6379:6379"
+    command: redis-server --maxmemory 64mb --maxmemory-policy allkeys-lru
+
+volumes:
+  pgdata:
