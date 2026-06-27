@@ -19,12 +19,14 @@ export default function ChatWindow({ messages, streamingContent, isLoading }: Pr
   }, [messages, streamingContent]);
 
   return (
-    <div className="flex-1 overflow-y-auto p-4">
-      <div className="max-w-3xl mx-auto">
+    <div className="flex-1 overflow-y-auto p-3 md:p-4">
+      <div className="md:max-w-3xl mx-auto">
         {messages.length === 0 && !streamingContent && (
-          <div className="text-center text-gray-400 mt-20">
-            <h2 className="text-2xl font-bold mb-2">CutinPage AI</h2>
-            <p>由 DeepSeek-v4 驱动，开始你的第一个对话吧</p>
+          <div className="text-center text-gray-400 mt-16 md:mt-20">
+            <h2 className="text-xl md:text-2xl font-bold mb-2">CutinPage AI</h2>
+            <p className="text-sm md:text-base">
+              由 DeepSeek-v4 驱动，开始你的第一个对话吧
+            </p>
           </div>
         )}
 

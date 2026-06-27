@@ -18,6 +18,7 @@ export default function Home() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [streamingContent, setStreamingContent] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
   const streamRef = useRef(''); // 追踪流式累积内容，避免嵌套 setState
 
@@ -27,6 +28,7 @@ export default function Home() {
     setMessages([]);
     setStreamingContent('');
     streamRef.current = '';
+    setSidebarOpen(false);
 
     const res = await getMessages(id);
     if (res.code === 200 && res.data) {
@@ -48,6 +50,7 @@ export default function Home() {
     setMessages([]);
     setStreamingContent('');
     streamRef.current = '';
+    setSidebarOpen(false);
   }, []);
 
   // 发送消息
@@ -111,12 +114,14 @@ export default function Home() {
 
   return (
     <div className="flex flex-col h-screen">
-      <Header />
+      <Header onMenuToggle={() => setSidebarOpen((v) => !v)} />
       <div className="flex flex-1 overflow-hidden">
         <Sidebar
           currentId={conversationId}
           onSelect={handleSelectConversation}
           onNew={handleNew}
+          isOpen={sidebarOpen}
+          onClose={() => setSidebarOpen(false)}
         />
         <main className="flex flex-1 flex-col min-w-0">
           <ChatWindow

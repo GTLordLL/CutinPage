@@ -13,7 +13,7 @@ export default function MessageBubble({ message, isStreaming }: Props) {
   return (
     <div className={`flex ${isUser ? 'justify-end' : 'justify-start'} mb-4`}>
       <div
-        className={`max-w-[80%] rounded-lg px-4 py-2 ${
+        className={`max-w-[90%] md:max-w-[80%] rounded-lg px-4 py-2 ${
           isUser
             ? 'bg-blue-600 text-white rounded-br-sm'
             : 'bg-gray-100 dark:bg-gray-800 text-foreground rounded-bl-sm'
