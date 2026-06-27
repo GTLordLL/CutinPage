@@ -1,8 +1,8 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
-import { getConversations } from '@/lib/api';
-import type { Conversation } from '@/lib/types';
+import { useState, useEffect } from 'react';
+import { getConversations } from '@/services/api';
+import type { Conversation } from '@/types';
 import { useAuth } from '@/contexts/AuthContext';
 
 interface Props {
@@ -13,26 +13,30 @@ interface Props {
 
 export default function Sidebar({ currentId, onSelect, onNew }: Props) {
   const { token } = useAuth();
-  const [conversations, setConversations] = useState<Conversation[]>([]);
-  const [loading, setLoading] = useState(false);
-
-  const fetchConversations = useCallback(async () => {
-    if (!token) return;
-    setLoading(true);
-    try {
-      const res = await getConversations();
-      if (res.code === 200 && res.data) {
-        setConversations(res.data);
-      }
-    } catch {
-      // 静默失败
-    }
-    setLoading(false);
-  }, [token]);
+  const [conversations, setConversations] = useState<Conversation[] | null>(null);
 
   useEffect(() => {
-    fetchConversations();
-  }, [fetchConversations]);
+    if (!token) return;
+
+    let ignore = false;
+
+    getConversations()
+      .then((res) => {
+        if (ignore) return;
+        if (res.code === 200 && res.data) {
+          setConversations(res.data);
+        } else {
+          setConversations([]);
+        }
+      })
+      .catch(() => {
+        if (!ignore) setConversations([]);
+      });
+
+    return () => {
+      ignore = true;
+    };
+  }, [token]);
 
   return (
     <aside className="w-64 border-r shrink-0 flex flex-col bg-gray-50 dark:bg-gray-900 h-full">
@@ -46,12 +50,14 @@ export default function Sidebar({ currentId, onSelect, onNew }: Props) {
       </div>
 
       <div className="flex-1 overflow-y-auto">
-        {loading ? (
+        {!token ? (
+          <p className="text-center text-gray-400 text-sm mt-4">
+            登录后可查看历史
+          </p>
+        ) : conversations === null ? (
           <p className="text-center text-gray-400 text-sm mt-4">加载中...</p>
         ) : conversations.length === 0 ? (
-          <p className="text-center text-gray-400 text-sm mt-4">
-            {token ? '暂无会话' : '登录后可查看历史'}
-          </p>
+          <p className="text-center text-gray-400 text-sm mt-4">暂无会话</p>
         ) : (
           conversations.map((conv) => (
             <button

@@ -39,12 +39,12 @@ docker compose ps             # 查看状态
 
 ```bash
 cd backend
-air                           # 热重载开发（:8080）
+air -c configs/.air.toml      # 热重载开发（:8080）
 go fmt ./...                  # 格式化
 go vet ./...                  # 静态检查
 go test ./...                 # 全部测试
 go test -run TestXxx          # 单个测试
-go build -o server ./cmd/server  # 构建
+go build -o server ./cmd/app     # 构建
 ```
 
 ### 前端（frontend/）
@@ -68,15 +68,21 @@ cutin_page/
 │   ├── next.config.ts        # 输出导出 + API 代理
 │   └── package.json
 ├── backend/                  # Go API
-│   ├── cmd/server/           # 入口 main.go
+│   ├── cmd/app/              # 入口 main.go
 │   ├── internal/
-│   │   ├── handler/          # HTTP 处理器
-│   │   ├── middleware/       # JWT / 限流中间件
-│   │   ├── model/            # GORM 模型
-│   │   └── service/          # 业务逻辑
+│   │   ├── app/
+│   │   │   ├── controller/   # HTTP 处理器
+│   │   │   ├── service/      # 业务逻辑
+│   │   │   ├── repository/   # 数据访问层
+│   │   │   ├── model/        # GORM 模型
+│   │   │   └── middleware/   # JWT / 限流中间件
+│   │   └── pkg/database/     # DB 连接
+│   ├── api/                  # API 协议定义（OpenAPI）
+│   ├── configs/              # 配置文件（.env, .air.toml）
 │   ├── migrations/           # 数据库迁移
+│   ├── test/                 # 集成测试
 │   ├── go.mod
-│   └── .air.toml             # 热重载配置
+│   └── go.sum
 ├── deploy/
 │   ├── nginx/cutin.conf      # Nginx 配置（唯一一份）
 │   └── systemd/cutin-api.service  # systemd 单元

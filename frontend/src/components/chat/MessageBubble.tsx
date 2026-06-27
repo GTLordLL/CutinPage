@@ -1,6 +1,6 @@
 'use client';
 
-import type { Message } from '@/lib/types';
+import type { Message } from '@/types';
 
 interface Props {
   message: Pick<Message, 'role' | 'content'>;

@@ -5,8 +5,8 @@ import Header from '@/components/layout/Header';
 import Sidebar from '@/components/layout/Sidebar';
 import ChatWindow from '@/components/chat/ChatWindow';
 import ChatInput from '@/components/chat/ChatInput';
-import { chatStream, getMessages } from '@/lib/api';
-import type { Message } from '@/lib/types';
+import { chatStream, getMessages } from '@/services/api';
+import type { Message } from '@/types';
 
 interface ChatMessage {
   role: 'user' | 'assistant' | 'system';

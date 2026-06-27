@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, useCallback, useContext, useEffect, useReducer, type ReactNode } from 'react';
-import { login as apiLogin, register as apiRegister } from '@/lib/api';
+import { login as apiLogin, register as apiRegister } from '@/services/api';
 
 interface AuthState {
   token: string | null;
