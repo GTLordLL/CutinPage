@@ -27,6 +27,7 @@ Environment="DB_PASSWORD=<生产密码>"
 Environment="DB_NAME=cutin_page"
 Environment="REDIS_ADDR=127.0.0.1:6379"
 Environment="DEEPSEEK_API_KEY=<API密钥>"
+Environment="JWT_SECRET=<JWT密钥>"
 
 # 安全加固
 NoNewPrivileges=yes

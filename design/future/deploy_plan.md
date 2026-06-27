@@ -125,12 +125,17 @@ sudo systemctl restart redis-server
 # 4. 部署 Go 后端
 sudo mkdir -p /opt/cutin
 sudo useradd -r -s /bin/false cutin
-# 本地 scp 二进制:
-#   scp server cloud2:/opt/cutin/cutin-api
+
+# 本地构建（在项目根目录执行）:
+#   cd backend && GOOS=linux GOARCH=amd64 go build -ldflags="-s -w" -o cutin-api ./cmd/app
+# 上传到服务器:
+#   scp backend/cutin-api cloud2:/opt/cutin/cutin-api
 sudo chmod +x /opt/cutin/cutin-api
 sudo chown cutin:cutin /opt/cutin/cutin-api
 
 # 写入 systemd 单元
+sudo cp deploy/systemd/cutin-api.service /etc/systemd/system/cutin-api.service
+# 编辑替换占位符 <生产密码> <API密钥> <JWT密钥>
 sudo systemctl daemon-reload
 sudo systemctl enable --now cutin-api
 
@@ -170,6 +175,7 @@ Environment="DB_PASSWORD=<生产密码>"
 Environment="DB_NAME=cutin_page"
 Environment="REDIS_ADDR=127.0.0.1:6379"
 Environment="DEEPSEEK_API_KEY=<API密钥>"
+Environment="JWT_SECRET=<JWT密钥>"
 
 # 安全加固
 NoNewPrivileges=yes
@@ -232,8 +238,8 @@ server {
 ```bash
 # 1. 构建后端
 cd backend
-GOOS=linux GOARCH=amd64 go build -ldflags="-s -w" -o server ./cmd/server
-scp server cloud2:/opt/cutin/cutin-api.new
+GOOS=linux GOARCH=amd64 go build -ldflags="-s -w" -o cutin-api ./cmd/app
+scp cutin-api cloud2:/opt/cutin/cutin-api.new
 ssh cloud2 "mv /opt/cutin/cutin-api.new /opt/cutin/cutin-api && systemctl restart cutin-api"
 
 # 2. 构建前端

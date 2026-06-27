@@ -106,7 +106,7 @@ cloud2 深圳 Debian 13 (2C2G)    ← 主站
 ```
 
 - 开发环境: `localhost:3000` (Next.js → API 代理到 :8080)
-- 生产环境: Nginx 反代 `/api/*` 到 Go，其余静态文件直接服务
+- 生产地址: `https://gtlord.cloud`（Nginx 反代 `/api/*` 到 Go，其余静态文件直接服务）
 - AI Worker（cloud1）Demo 阶段暂不部署
 
 ## 连接信息（开发）

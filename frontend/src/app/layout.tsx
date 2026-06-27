@@ -16,6 +16,24 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "CutinPage - AI Agent 平台",
   description: "接入 DeepSeek-v4，自研工作流和工具的 AI Agent 平台",
+  metadataBase: new URL("https://gtlord.cloud"),
+  openGraph: {
+    title: "CutinPage - AI Agent 平台",
+    description: "接入 DeepSeek-v4，自研工作流和工具的 AI Agent 平台",
+    url: "https://gtlord.cloud",
+    siteName: "CutinPage",
+    locale: "zh_CN",
+    type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: "CutinPage - AI Agent 平台",
+    description: "接入 DeepSeek-v4，自研工作流和工具的 AI Agent 平台",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
 };
 
 export default function RootLayout({
