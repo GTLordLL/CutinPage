@@ -37,5 +37,9 @@ npm-debug.log*
 # Test
 coverage/
 
+# Go binaries
+backend/server
+backend/tmp/
+
 # Misc
 *.local

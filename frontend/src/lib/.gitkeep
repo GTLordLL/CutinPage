@@ -1,0 +1,3 @@
+# lib/ — 第三方库初始化配置
+# 将来存放：axios 实例、Prisma 客户端、Supabase 客户端等初始化文件
+# 注：原 api.ts 和 types.ts 已分别迁至 services/ 和 types/
