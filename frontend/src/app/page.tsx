@@ -19,12 +19,14 @@ export default function Home() {
   const [streamingContent, setStreamingContent] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
+  const streamRef = useRef(''); // 追踪流式累积内容，避免嵌套 setState
 
   // 加载历史消息
   const handleSelectConversation = useCallback(async (id: string) => {
     setConversationId(id);
     setMessages([]);
     setStreamingContent('');
+    streamRef.current = '';
 
     const res = await getMessages(id);
     if (res.code === 200 && res.data) {
@@ -45,6 +47,7 @@ export default function Home() {
     setConversationId(null);
     setMessages([]);
     setStreamingContent('');
+    streamRef.current = '';
   }, []);
 
   // 发送消息
@@ -58,6 +61,7 @@ export default function Home() {
       const userMsg: ChatMessage = { role: 'user', content: message };
       setMessages((prev) => [...prev, userMsg]);
       setStreamingContent('');
+      streamRef.current = '';
       setIsLoading(true);
 
       const controller = chatStream(
@@ -65,22 +69,25 @@ export default function Home() {
           message,
           ...(conversationId ? { conversation_id: conversationId } : {}),
         },
-        // onDelta
+        // onDelta — 同步更新 ref 和 state
         (content) => {
-          setStreamingContent((prev) => prev + content);
+          streamRef.current += content;
+          setStreamingContent(streamRef.current);
         },
-        // onDone
+        // onDone — 从 ref 读取最终内容，不再嵌套 setState
         (convId, error) => {
           setIsLoading(false);
-          setStreamingContent((currentStream) => {
-            if (currentStream && !error) {
-              setMessages((prev) => [
-                ...prev,
-                { role: 'assistant', content: currentStream },
-              ]);
-            }
-            return '';
-          });
+          const finalContent = streamRef.current;
+          streamRef.current = '';
+          setStreamingContent('');
+
+          if (finalContent && !error) {
+            setMessages((prev) => [
+              ...prev,
+              { role: 'assistant', content: finalContent },
+            ]);
+          }
+
           if (convId && !conversationId) {
             setConversationId(convId);
           }
@@ -88,6 +95,7 @@ export default function Home() {
         // onError
         (error) => {
           setIsLoading(false);
+          streamRef.current = '';
           setStreamingContent('');
           setMessages((prev) => [
             ...prev,

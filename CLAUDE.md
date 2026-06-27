@@ -1,10 +1,6 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
-
 请使用中文解释。
-
----
 
 ## 项目定位
 
@@ -22,39 +18,6 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | 缓存/Session | Redis 7 | 游客限流、会话缓存 |
 | 流式传输 | SSE (Server-Sent Events) | 单向推送 AI 回复 |
 | 鉴权 | JWT (golang-jwt/jwt/v5) | 注册登录后的身份凭证 |
-
----
-
-## 常用命令
-
-### 基础设施（项目根目录）
-
-```bash
-docker compose up -d          # 启动 PostgreSQL + Redis
-docker compose down           # 停止
-docker compose ps             # 查看状态
-```
-
-### 后端（backend/）
-
-```bash
-cd backend
-air -c configs/.air.toml      # 热重载开发（:8080）
-go fmt ./...                  # 格式化
-go vet ./...                  # 静态检查
-go test ./...                 # 全部测试
-go test -run TestXxx          # 单个测试
-go build -o server ./cmd/app     # 构建
-```
-
-### 前端（frontend/）
-
-```bash
-cd frontend
-npm run dev                   # 开发服务器 HMR（:3000）
-npm run build                 # 构建 + 静态导出 → out/
-npm run lint                  # ESLint
-```
 
 ---
 

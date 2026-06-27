@@ -1,6 +1,11 @@
 import type { APIResponse, AuthData, ChatRequest, Conversation, Message } from '@/types';
 
-const API_BASE = '/api/v1';
+// 开发模式直连 Go 后端（端口 3000），避免 Next.js rewrite 代理缓冲 SSE
+// 生产模式 Nginx 反代，相对路径即可
+const API_BASE =
+  typeof window !== 'undefined' && window.location.port === '3000'
+    ? 'http://localhost:8080/api/v1'
+    : '/api/v1';
 
 // 通用 fetch 封装
 async function request<T>(path: string, options?: RequestInit): Promise<APIResponse<T>> {
@@ -108,6 +113,8 @@ export function chatStream(
             } catch {
               // 非 JSON 直接忽略
             }
+            // 处理完 data 后重置事件类型，防止残留导致重复触发
+            currentEvent = '';
           }
         }
       }

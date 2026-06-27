@@ -2,7 +2,7 @@
 # 安装: go install github.com/air-verse/air@latest
 # 使用: cd backend && air -c configs/.air.toml
 
-root = ".."
+root = "."
 testdata_dir = "testdata"
 tmp_dir = "tmp"
 
